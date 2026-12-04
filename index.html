@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест на Архетип</title>
+    <link rel="stylesheet" href="style.css">
+    <link id="theme-style" rel="stylesheet" href="">
+</head>
+<body>
+
+<!-- Кнопка меню архетипов -->
+<button id="menu-btn" class="menu-btn">☰ Меню архетипов</button>
+
+<!-- Выпадающее меню -->
+<div id="archetype-menu" class="archetype-menu hidden">
+    <h3>Энциклопедия архетипов:</h3>
+    <div id="menu-list"></div>
+    <button onclick="document.getElementById('archetype-menu').classList.add('hidden')" class="close-menu-btn">Закрыть</button>
+</div>
+
+<!-- Основной контейнер теста -->
+<div class="container" id="main-container">
+    
+    <!-- Экран выбора пола -->
+    <div id="start-screen">
+        <h1>Выбери свой пол</h1>
+        <p style="margin-bottom: 20px; color: #666; text-align: center;">Тест адаптируется под твою систему архетипов</p>
+        <button onclick="startTest('female')" class="option-btn">👩 Девушка</button>
+        <button onclick="startTest('male')" class="option-btn">🧑 Парень</button>
+    </div>
+
+    <!-- Экран вопросов -->
+    <div id="quiz-screen" class="hidden">
+        <h1 id="question-text"></h1>
+        <div id="options-container"></div>
+    </div>
+
+    <!-- Выбор партнера -->
+    <div id="partner-select" class="hidden">
+        <h3>Выбери архетип партнера (опционально):</h3>
+        <select id="partner-dropdown">
+            <option value="">-- Не выбрано --</option>
+            <option value="integrated_man">Integrated Man</option>
+            <option value="clean_guy">Clean Guy</option>
+            <option value="candid_boy">Candid Boy</option>
+            <option value="male_baddie">Male Baddie</option>
+            <option value="golden_retriever">Golden Retriever</option>
+            <option value="hustler">Hustler</option>
+            <option value="trad_man">Tradman</option>
+            <option value="pickme_boy">Pick-Me Boy</option>
+        </select>
+        <button onclick="showResult()" class="finish-btn">Узнать результат</button>
+    </div>
+
+    <!-- Экран результата -->
+    <div id="result-screen" class="hidden">
+        <h2 id="res-title"></h2>
+        <p id="res-desc"></p>
+        <div class="hero-name" id="res-hero"></div>
+        <div class="aesthetic-tag" id="res-aesthetic"></div>
+        
+        <div id="res-compatibility" class="compatibility-box" style="display:none;">
+            <strong>Совместимость:</strong> <span id="comp-text"></span>
+        </div>
+
+        <button onclick="location.reload()" class="option-btn restart-btn">Пройти заново</button>
+    </div>
+</div>
+
+<!-- Ссылка на админку -->
+<div class="admin-container">
+    <a href="admin.html" class="admin-link-btn">
+        🔒 Вход для администратора
+    </a>
+</div>
+
+<script src="data.js"></script>
+<script src="logic.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,351 @@
+/* style.css */
+
+:root {
+  --primary-color: #2c3e50;
+  --accent-color: #6c5ce7;
+  --bg-color: #f4f7f6;
+  --card-bg: #ffffff;
+  --text-secondary: #7f8c8d;
+  --success-color: #00b894;
+  --border-radius: 16px;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  background-color: var(--bg-color);
+  color: var(--primary-color);
+  line-height: 1.6;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 20px;
+  position: relative;
+}
+
+/* --- Кнопка меню архетипов (слева сверху) --- */
+.menu-btn {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  z-index: 1000;
+  background: white;
+  color: var(--primary-color);
+  border: 1px solid #e0e0e0;
+  padding: 10px 16px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.menu-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+  border-color: var(--accent-color);
+  color: var(--accent-color);
+}
+
+/* --- Выпадающее меню архетипов --- */
+.archetype-menu {
+  position: fixed;
+  top: 70px;
+  left: 20px;
+  width: 320px;
+  max-height: 80vh;
+  overflow-y: auto;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+  z-index: 999;
+  padding: 24px;
+  animation: slideDown 0.3s ease-out;
+  border: 1px solid #f0f0f0;
+}
+
+.archetype-menu h3 {
+  margin-top: 0;
+  margin-bottom: 16px;
+  color: var(--primary-color);
+  font-size: 1.1rem;
+  border-bottom: 2px solid #f4f7f6;
+  padding-bottom: 12px;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  margin-bottom: 6px;
+  text-decoration: none;
+  color: #444;
+  border-radius: 10px;
+  transition: all 0.2s;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.menu-item:hover {
+  background: #f8f9fa;
+  color: var(--accent-color);
+  transform: translateX(4px);
+}
+
+.close-menu-btn {
+  width: 100%;
+  margin-top: 16px;
+  padding: 10px;
+  background: #f4f7f6;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  color: #666;
+  font-weight: 500;
+  transition: 0.2s;
+}
+
+.close-menu-btn:hover {
+  background: #e9ecef;
+  color: #333;
+}
+
+.hidden {
+  display: none !important;
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* --- Основной контейнер теста --- */
+.container {
+  background: var(--card-bg);
+  width: 100%;
+  max-width: 600px;
+  padding: 40px;
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+}
+
+h1 {
+  text-align: center;
+  margin-bottom: 30px;
+  font-size: 2rem;
+  color: var(--primary-color);
+}
+
+h3 {
+  margin-bottom: 20px;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* --- Вопросы и кнопки --- */
+.question-block {
+  display: none;
+  animation: fadeIn 0.5s ease-in-out;
+}
+
+.question-block.active {
+  display: block;
+}
+
+.option-btn {
+  display: block;
+  width: 100%;
+  padding: 16px 20px;
+  margin-bottom: 12px;
+  border: 2px solid #eef2f5;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--primary-color);
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-align: left;
+}
+
+.option-btn:hover {
+  border-color: var(--accent-color);
+  background-color: #f8f9fa;
+  transform: translateY(-2px);
+}
+
+.finish-btn {
+  display: block;
+  width: 100%;
+  padding: 16px 20px;
+  margin-top: 20px;
+  border: none;
+  border-radius: 12px;
+  background: var(--accent-color);
+  color: white;
+  font-size: 1.1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-align: center;
+  box-shadow: 0 4px 15px rgba(108, 92, 231, 0.3);
+}
+
+.finish-btn:hover {
+  background: #5b4cc4;
+  transform: translateY(-2px);
+}
+
+/* --- Выбор партнера --- */
+#partner-select {
+  display: none;
+  animation: slideUp 0.5s ease;
+  text-align: center;
+}
+
+select {
+  width: 100%;
+  padding: 12px;
+  border-radius: 8px;
+  border: 2px solid #eef2f5;
+  font-size: 1rem;
+  margin-bottom: 20px;
+  outline: none;
+  background: #fff;
+}
+
+select:focus {
+  border-color: var(--accent-color);
+}
+
+/* --- Карточка результата --- */
+.result-card {
+  display: none;
+  text-align: center;
+  animation: fadeIn 0.8s ease;
+}
+
+.result-card h2 {
+  color: var(--accent-color);
+  font-size: 1.8rem;
+  margin-bottom: 10px;
+}
+
+.hero-name {
+  font-style: italic;
+  color: var(--text-secondary);
+  margin-bottom: 15px;
+  font-size: 1.1rem;
+}
+
+.aesthetic-tag {
+  display: inline-block;
+  background: #eef2ff;
+  color: var(--accent-color);
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin: 10px 0 20px 0;
+}
+
+.description {
+  margin-bottom: 25px;
+  color: #555;
+}
+
+.compatibility-box {
+  background: #f0fdf4;
+  border: 1px solid #dcfce7;
+  padding: 20px;
+  border-radius: 12px;
+  margin-top: 20px;
+  text-align: left;
+}
+
+.compatibility-box strong {
+  color: var(--success-color);
+  display: block;
+  margin-bottom: 5px;
+}
+
+.restart-btn {
+  background: var(--primary-color);
+  color: white;
+  border: none;
+  margin-top: 30px;
+}
+
+.restart-btn:hover {
+  background: #34495e;
+  color: white;
+}
+
+/* --- Анимации --- */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* --- Админка (справа снизу) --- */
+.admin-container {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 100;
+}
+
+.admin-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #555;
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 500;
+  border: 1px solid #e0e0e0;
+  padding: 10px 20px;
+  border-radius: 30px;
+  background: white;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.admin-link-btn:hover {
+  color: var(--accent-color);
+  border-color: var(--accent-color);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(108, 92, 231, 0.15);
+}
+
+/* --- Адаптивность --- */
+@media (max-width: 480px) {
+  .container { padding: 25px; }
+  h1 { font-size: 1.5rem; }
+  .option-btn { padding: 14px; font-size: 0.95rem; }
+  
+  .menu-btn { top: 10px; left: 10px; padding: 8px 12px; font-size: 0.8rem; }
+  .archetype-menu { left: 10px; width: calc(100% - 20px); top: 55px; }
+  .admin-container { bottom: 10px; right: 10px; }
+  .admin-link-btn { padding: 8px 16px; font-size: 0.8rem; }
+}

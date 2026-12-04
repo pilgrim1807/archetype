@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ-панель: Статистика</title>
+    <!-- Подключаем основные стили (для переменных цветов) -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Подключаем стили админки -->
+    <link rel="stylesheet" href="admin-style.css">
+</head>
+<body>
+
+<div class="stats-container">
+    <a href="index.html" class="back-link">← Вернуться к тесту</a>
+    
+    <div class="stats-header">
+        <h1>📊 База ответов</h1>
+        <button onclick="clearHistory()" class="btn-clear">Очистить историю</button>
+    </div>
+
+    <!-- Блок сводки -->
+    <div id="summary-stats" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px;"></div>
+
+    <!-- Таблица -->
+    <table>
+        <thead>
+            <tr>
+                <th>Дата</th>
+                <th>Архетип</th>
+                <th>Партнер</th>
+                <th>Совместимость</th>
+                <th>Эстетика</th>
+            </tr>
+        </thead>
+        <tbody id="results-table-body">
+            <!-- Сюда JS вставит строки -->
+        </tbody>
+    </table>
+</div>
+
+<script src="data.js"></script>
+<script src="logic.js"></script>
+<script>
+    function loadStats() {
+        const history = JSON.parse(localStorage.getItem('archetype_test_history')) || [];
+        const tbody = document.getElementById('results-table-body');
+        const summaryDiv = document.getElementById('summary-stats');
+        
+        tbody.innerHTML = '';
+        
+        if (history.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 40px; color: #999;">Пока нет результатов. Пройди тест!</td></tr>';
+            return;
+        }
+
+        // 1. Сводка по архетипам
+        let counts = {};
+        history.forEach(h => {
+            const arch = h.result.archetype.split('(')[0].trim();
+            counts[arch] = (counts[arch] || 0) + 1;
+        });
+
+        let summaryHTML = `<div style="background:white; padding:20px; border-radius:12px; box-shadow:var(--shadow);">
+            <h3>Всего прохождений: ${history.length}</h3>
+            <ul style="list-style:none; padding:0;">`;
+        
+        for (const [arch, count] of Object.entries(counts).sort((a,b) => b[1] - a[1])) {
+            const percent = Math.round((count / history.length) * 100);
+            summaryHTML += `<li style="margin-bottom:12px;">
+                <strong>${arch}</strong>: ${count} (${percent}%)
+                <div class="chart-bar">
+                    <div class="chart-fill" style="width:${percent}%"></div>
+                </div>
+            </li>`;
+        }
+        summaryHTML += `</ul></div>`;
+        summaryDiv.innerHTML = summaryHTML;
+
+        // 2. Заполнение таблицы (последние сверху)
+        history.slice().reverse().forEach(entry => {
+            const row = document.createElement('tr');
+            const partner = entry.result.compatibility ? entry.result.compatibility.partnerName : '—';
+            const score = entry.result.compatibility ? entry.result.compatibility.score : '—';
+            
+            // Цвет для оценки совместимости
+            let scoreClass = '';
+            if (typeof score === 'number') {
+                scoreClass = score >= 8 ? 'score-high' : score <= 4 ? 'score-low' : '';
+            }
+
+            row.innerHTML = `
+                <td>${entry.date}</td>
+                <td><span class="badge">${entry.result.archetype}</span></td>
+                <td>${partner}</td>
+                <td class="${scoreClass}">${score !== '—' ? score + '/10' : '—'}</td>
+                <td style="font-size:0.85em; color:#666; max-width: 200px;">${entry.result.aesthetic}</td>
+            `;
+            tbody.appendChild(row);
+        });
+    }
+
+    function clearHistory() {
+        if(confirm('Точно удалить всю историю прохождений? Это действие нельзя отменить.')) {
+            localStorage.removeItem('archetype_test_history');
+            loadStats();
+        }
+    }
+
+    loadStats();
+</script>
+
+</body>
+</html>

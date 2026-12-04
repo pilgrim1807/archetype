@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Профиль Архетипа</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="archetype-style.css"> <!-- Отдельные стили -->
+</head>
+<body>
+
+<div class="profile-wrapper">
+    <a href="index.html" class="back-btn">← Вернуться к тесту</a>
+
+    <!-- Шапка профиля -->
+    <header class="profile-header">
+        <h1 id="p-name">Загрузка...</h1>
+        <div class="hero-tag" id="p-hero"></div>
+        <div class="aesthetic-box" id="p-aesthetic"></div>
+    </header>
+
+    <!-- Основной контент -->
+    <main class="profile-content">
+        
+        <!-- Описание и Акценты -->
+        <section class="card">
+            <h2>Кто это?</h2>
+            <p id="p-desc"></p>
+            <div class="accents-box">
+                <strong>✨ Возможные акценты:</strong> <span id="p-accents"></span>
+            </div>
+        </section>
+
+        <!-- Киногерои -->
+        <section class="card">
+            <h2>🎬 Герои фильмов и сериалов</h2>
+            <ul id="p-movies" class="movie-list"></ul>
+        </section>
+
+        <!-- Стиль и Эстетика -->
+        <section class="card">
+            <h2>💄 Советы по стилю</h2>
+            <ul id="p-style" class="tips-list"></ul>
+        </section>
+
+        <!-- Опровержение стереотипов -->
+        <section class="card myth-card">
+            <h2>🚫 Опровержение стереотипа</h2>
+            <p id="p-myth"></p>
+        </section>
+
+        <!-- Совет дня -->
+        <section class="card advice-card">
+            <h2>💡 Совет дня</h2>
+            <p id="p-advice"></p>
+        </section>
+
+    </main>
+</div>
+
+<script src="data.js"></script>
+<script src="archetype.js"></script>
+</body>
+</html>
