@@ -1,207 +1,132 @@
 // app.js
 
-let currentGender = ''; // 'female' или 'male'
-let currentQuestions = [];
-let currentQuestionIndex = 0;
-let userAnswers = []; // Массив ответов { arch: 'key', ... }
+// Helper functions
+const $ = id => document.getElementById(id);
+const esc = s => s ? String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])) : '';
+const DB = () => window.ARCHETYPE_DB || {};
+const allEntries = () => Object.values(DB());
 
-// Инициализация при загрузке страницы
-document.addEventListener('DOMContentLoaded', () => {
-    initMenu(); // Загружаем меню архетипов
+// Render Home
+function renderHome() {
+    if (!$('stats-grid')) return;
     
-    // Проверяем, есть ли уже ответы в памяти (если пользователь обновил страницу)
-    // Для простоты пока сбрасываем, но можно доработать
-});
+    // Stats
+    const count = allEntries().length;
+    $('stats-grid').innerHTML = `
+        <div class="card"><h3>${count}</h3><p>Записей в базе</p></div>
+        <div class="card"><h3>8</h3><p>Слоёв системы</p></div>
+        <div class="card"><h3>7</h3><p>Классов сущностей</p></div>
+    `;
 
-// --- ЛОГИКА МЕНЮ ---
+    // Layers
+    $('layers-grid').innerHTML = SYSTEM.layers.map(l => `
+        <a href="${l.dedicated || 'catalog.html?layer='+l.id}" class="card" style="border-top: 4px solid ${l.hue}">
+            <h3>${l.num}. ${l.name}</h3>
+            <p>${l.definition}</p>
+            <small style="color:${l.hue}">${l.question}</small>
+        </a>
+    `).join('');
 
-function initMenu() {
-    const menuList = document.getElementById('menu-list');
-    if (!menuList) return;
+    // Example Chain
+    if($('example-grid') && SYSTEM.chains.caregiver) {
+        const c = SYSTEM.chains.caregiver;
+        $('example-grid').innerHTML = SYSTEM.layers.map(l => `
+            <div class="card" style="border-left: 4px solid ${l.hue}">
+                <strong>${l.name}</strong>
+                <p>${c.cells[l.id] || '—'}</p>
+            </div>
+        `).join('');
+    }
+}
 
-    menuList.innerHTML = '';
+// Render Catalog
+function renderCatalog() {
+    const grid = $('entries-grid');
+    if (!grid) return;
 
-    // Генерируем ссылки на все архетипы из data.js
-    for (const [key, data] of Object.entries(ARCHETYPES)) {
-        const link = document.createElement('a');
-        // Ссылка ведет на папку archetypes (убедись, что файлы там лежат)
-        link.href = `archetypes/${key}.html`; 
-        link.className = 'menu-item';
+    const entries = allEntries();
+    
+    // Fill filters
+    const layerSel = $('layer-filter');
+    if(layerSel) {
+        layerSel.innerHTML = '<option value="">Все слои</option>' + 
+            SYSTEM.layers.map(l => `<option value="${l.id}">${l.name}</option>`).join('');
+    }
+
+    function filter() {
+        const q = $('search-input').value.toLowerCase();
+        const layer = $('layer-filter').value;
         
-        // Добавляем иконку пола
-        const icon = data.type === 'female' ? '👩' : '🧑';
-        link.innerHTML = `${icon} ${data.name}`;
+        const filtered = entries.filter(e => {
+            const matchText = e.name.toLowerCase().includes(q) || (e.description||'').toLowerCase().includes(q);
+            const matchLayer = !layer || (e.layer && e.layer.includes(layer));
+            return matchText && matchLayer;
+        });
+
+        $('results-info').textContent = `Найдено: ${filtered.length}`;
         
-        menuList.appendChild(link);
-    }
-}
-
-function showSection(sectionId) {
-    // Скрываем все экраны
-    document.getElementById('start-screen').classList.add('hidden');
-    document.getElementById('quiz-screen').classList.add('hidden');
-    document.getElementById('partner-select').classList.add('hidden');
-    document.getElementById('result-screen').classList.add('hidden');
-    
-    // Закрываем меню если открыто
-    const menu = document.getElementById('archetype-menu');
-    if (menu) menu.classList.add('hidden');
-
-    if (sectionId === 'my-archetype') {
-        document.getElementById('start-screen').classList.remove('hidden');
-    } else if (sectionId === 'partner-archetype') {
-        startTest('male');
-    } else if (sectionId === 'compatibility') {
-        alert('Чтобы узнать совместимость, сначала пройди тест на свой архетип и выбери партнера в результатах!');
-        document.getElementById('start-screen').classList.remove('hidden');
-    } else if (sectionId === 'all-archetypes') {
-        if (menu) menu.classList.remove('hidden');
-    }
-}
-
-// Обработчик кнопки главного меню
-const menuBtn = document.getElementById('menu-btn');
-if (menuBtn) {
-    menuBtn.addEventListener('click', () => {
-        const menu = document.getElementById('archetype-menu');
-        if (menu) menu.classList.toggle('hidden');
-    });
-}
-
-// Закрытие меню при клике вне его
-document.addEventListener('click', (event) => {
-    const menu = document.getElementById('archetype-menu');
-    if (menu && !menu.classList.contains('hidden')) {
-        const isClickInside = menu.contains(event.target) || menuBtn.contains(event.target);
-        if (!isClickInside) {
-            menu.classList.add('hidden');
-        }
-    }
-});
-
-
-// --- ЛОГИКА ТЕСТА ---
-
-function startTest(gender) {
-    currentGender = gender;
-    userAnswers = [];
-    currentQuestionIndex = 0;
-
-    // Подключаем нужные стили и вопросы
-    const themeLink = document.getElementById('theme-style');
-    
-    if (gender === 'female') {
-        themeLink.href = 'female-style.css';
-        currentQuestions = QUESTIONS_FEMALE;
-        document.body.className = 'female-theme'; // Меняем класс body для стилей
-    } else {
-        themeLink.href = 'male-style.css';
-        currentQuestions = QUESTIONS_MALE;
-        document.body.className = 'male-theme';
+        grid.innerHTML = filtered.map(e => {
+            const lName = e.layer ? SYSTEM.layer(e.layer[0])?.name : '';
+            const cName = e.class ? SYSTEM.klass(e.class[0])?.name : '';
+            return `
+            <a href="entry.html?id=${e.id}" class="card">
+                <h3>${esc(e.name)}</h3>
+                <p>${esc(e.description)}</p>
+                <div style="margin-top:12px">
+                    ${lName ? `<span class="badge b-layer">${lName}</span>` : ''}
+                    ${cName ? `<span class="badge b-class">${cName}</span>` : ''}
+                    ${e.evidence ? `<span class="badge b-ev-${e.evidence}">${e.evidence}</span>` : ''}
+                </div>
+            </a>`;
+        }).join('');
     }
 
-    // Переключаем экраны
-    document.getElementById('start-screen').classList.add('hidden');
-    document.getElementById('quiz-screen').classList.remove('hidden');
-    
-    showQuestion();
+    $('search-input').addEventListener('input', filter);
+    $('layer-filter').addEventListener('change', filter);
+    filter();
 }
 
-function showQuestion() {
-    const q = currentQuestions[currentQuestionIndex];
-    document.getElementById('question-text').innerText = q.text;
-    
-    const container = document.getElementById('options-container');
-    container.innerHTML = '';
+// Render Entry
+function renderEntry() {
+    const content = $('entry-content');
+    if (!content) return;
 
-    q.options.forEach(opt => {
-        const btn = document.createElement('button');
-        btn.className = 'option-btn';
-        btn.innerText = opt.text;
-        // При клике сохраняем ответ и идем дальше
-        btn.onclick = () => handleAnswer(opt.arch);
-        container.appendChild(btn);
-    });
-}
+    const params = new URLSearchParams(location.search);
+    const id = params.get('id');
+    const e = DB()[id];
 
-function handleAnswer(archKey) {
-    // Сохраняем ответ (просто ключ архетипа)
-    userAnswers.push({ arch: archKey });
-
-    // Переходим к следующему вопросу
-    currentQuestionIndex++;
-    
-    if (currentQuestionIndex < currentQuestions.length) {
-        showQuestion();
-    } else {
-        // Если вопросы кончились
-        if (currentGender === 'female') {
-            // Для девушек показываем выбор партнера
-            document.getElementById('quiz-screen').classList.add('hidden');
-            document.getElementById('partner-select').classList.remove('hidden');
-        } else {
-            // Для парней сразу показываем результат
-            showResult();
-        }
-    }
-}
-
-function showResult() {
-    // Получаем выбранного партнера (если есть)
-    const partnerSelect = document.getElementById('partner-dropdown');
-    const partnerKey = partnerSelect ? partnerSelect.value : null;
-
-    // Считаем результат
-    const result = calculateResult(userAnswers, partnerKey);
-
-    if (result.error) {
-        alert(result.error);
+    if (!e) {
+        content.innerHTML = '<h1>Запись не найдена</h1>';
         return;
     }
 
-    // Сохраняем в админку
-    saveResultToStorage(result);
+    const layers = (e.layer||[]).map(l => SYSTEM.layer(l)?.name).filter(Boolean).join(', ');
+    const classes = (e.class||[]).map(c => SYSTEM.klass(c)?.name).filter(Boolean).join(', ');
 
-    // Переключаем экраны
-    document.getElementById('quiz-screen').classList.add('hidden');
-    document.getElementById('partner-select').classList.add('hidden');
-    document.getElementById('result-screen').classList.remove('hidden');
-
-    // Заполняем данными
-    document.getElementById('res-title').innerText = result.archetype;
-    document.getElementById('res-desc').innerText = result.description;
-    document.getElementById('res-hero').innerText = "Герой: " + (result.hero || "Не указан");
-    document.getElementById('res-aesthetic').innerText = result.aesthetic || "";
-
-    // Совместимость
-    const compBox = document.getElementById('res-compatibility');
-    if (result.compatibility) {
-        compBox.style.display = 'block';
-        document.getElementById('comp-text').innerText = 
-            `${result.compatibility.partnerName}: ${result.compatibility.score}/10. ${result.compatibility.advice}`;
-    } else {
-        compBox.style.display = 'none';
-    }
-
-    // Добавляем кнопку перехода на страницу профиля
-    addProfileLink(result.key);
+    content.innerHTML = `
+        <div class="entry-header">
+            <h1>${esc(e.name)}</h1>
+            <div style="margin-top:12px">
+                <span class="badge b-layer">${layers}</span>
+                <span class="badge b-class">${classes}</span>
+                ${e.evidence ? `<span class="badge b-ev-${e.evidence}">Грейд ${e.evidence}</span>` : ''}
+            </div>
+        </div>
+        <div class="entry-section">
+            <h2>Описание</h2>
+            <p style="font-size:18px">${esc(e.description)}</p>
+        </div>
+        ${e.origin ? `<div class="entry-section"><h2>Источник</h2><p>${esc(e.origin)}</p></div>` : ''}
+        <div class="entry-section">
+            <a href="catalog.html" class="btn btn-secondary">← Вернуться в каталог</a>
+        </div>
+    `;
 }
 
-function addProfileLink(archKey) {
-    // Удаляем старую ссылку если есть
-    const oldLink = document.getElementById('profile-link-btn');
-    if (oldLink) oldLink.remove();
-
-    const link = document.createElement('a');
-    link.id = 'profile-link-btn';
-    link.href = `archetypes/${archKey}.html`;
-    link.className = 'option-btn'; // Используем стиль кнопки
-    link.style.marginTop = '20px';
-    link.style.textAlign = 'center';
-    link.style.background = '#6c5ce7'; // Фиолетовый акцент
-    link.style.color = 'white';
-    link.style.fontWeight = 'bold';
-    link.innerText = "📖 Читать полное описание архетипа";
-    
-    document.getElementById('result-screen').appendChild(link);
-}
+// Init
+document.addEventListener('DOMContentLoaded', () => {
+    const page = document.body.dataset.page;
+    if (page === 'home') renderHome();
+    if (page === 'catalog') renderCatalog();
+    if (page === 'entry') renderEntry();
+});
